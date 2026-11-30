@@ -193,7 +193,7 @@
     </div>
     <div class="outcome text">
       <p><strong>What it showed:</strong> the standard 1.6 mm board misses the target and turns two-thirds of its power into heat. The 3.2 mm board meets it, adds 2 dB, and is a standard thickness most board houses offer, so it's the design going forward. The bigger finding is the shape: a patch radiates mostly straight up, but the intersection radio is low on the horizon, where the gain is about 8 dB below peak. That horizon number is the one that matters for range.</p>
-      <p><strong>What changed:</strong> pucks get installed with the feed axis across the lane, which points the stronger side along the road and is worth about 2 dB. Next is a run with asphalt around the housing, and a link budget using the horizon gain.</p>
+      <p><strong>What changed:</strong> pucks get installed with the feed axis across the lane, which points the stronger side along the road and is worth about 2 dB. The link budget that followed uses that horizon gain: with the intersection antenna at least 6 m up, there's about 12 dB of margin at 500 m, but only about 6 dB with it at 3 m, so 6 m is now the minimum height. The same analysis showed that 60 pucks sharing one receiver would lose about 19% of their packets if each one sent as soon as it saw a car, so the intersection radio now gives each puck its own time slot. A run with asphalt around the housing is still to do.</p>
     </div>
   </div>
 </section>
@@ -211,7 +211,7 @@
       <table>
         <thead><tr><th>Requirement</th><th>Target</th><th>Result</th></tr></thead>
         <tbody>
-          <tr><td>Service life</td><td>10 years, 20% kept in reserve</td><td><span class="met">20.2 years</span> at the normal load; 10.4 years relaying the entire time</td></tr>
+          <tr><td>Service life</td><td>10 years, 20% kept in reserve</td><td><span class="met">20.2 years</span> at the normal load; 10.4 years relaying the entire time (8.7&ndash;9.3 years if self-discharge runs 3&ndash;4% a year)</td></tr>
           <tr><td>Supply during a transmit burst</td><td>Keep the 3.0 V rail up</td><td><span class="met">3.29 V lowest</span>, on cold cells near end of life</td></tr>
           <tr><td>Peak burst current</td><td>Under 400 mA per cell</td><td><span class="met">About 13 mA per cell</span>, roughly 30&times; margin</td></tr>
           <tr><td>BMS standby draw</td><td>About 2 &micro;A</td><td><span class="met">About 1.9 &micro;A</span></td></tr>
@@ -222,6 +222,7 @@
     <figure><a href="assets/photos/cameron-m3-bms-burst.png"><img src="assets/photos/cameron-m3-bms-burst.png" alt="Supply voltage during a transmit burst." loading="lazy"></a><figcaption>Supply voltage during a transmit burst.</figcaption></figure>
     <div class="outcome text">
       <p><strong>What changed:</strong> lithium-thionyl chloride cells build up a resistive layer while they sit in storage, which can make the first bursts sag. Each puck now runs a short burst sequence on the bench before it's sealed, and logs the supply while it does, to check the actual cells.</p>
+      <p><strong>Reviewer feedback:</strong> Connor Denney, a former Texas Instruments electrical engineer, reviewed the power design and found no major issues. His one note was that the data behind these models needed better sources. Tracing every input back to its source showed the result depends on how fast the cells self-discharge. At the high end of the published range, 3&ndash;4% a year, the normal load still lasts 14.9&ndash;16.6 years, but the relaying worst case drops to 8.7&ndash;9.3 years, so that case only meets the 10-year target if self-discharge stays low.</p>
     </div>
   </div>
 </section>
@@ -256,10 +257,16 @@
     <div class="rule-head"><h2>Works-like prototype</h2></div>
     <p class="test-meta">Team. The whole system, end to end. <span class="status">In progress</span></p>
     <div class="text">
-      <p><strong>What we want to show:</strong> the whole idea working in one piece. A car passes over two pucks, the pucks tell the control computer it's coming, the computer predicts when it will reach the light, and the light changes for it.</p>
-      <p><strong>How it works:</strong> a single scale-model lane with two magnetometers along it, standing in for two pucks. A model car carrying a bit of steel rolls over both. The time between the two detections gives the car's speed, the same way the real computer gets it from a pair of pucks, and from that the computer predicts when the car will reach the stop line. A traffic signal built from LEDs changes in time for it.</p>
-      <p>The point is to demonstrate the sequence: detect, predict, change the light. Matching real-world vehicle timing is secondary for this prototype, since a model car on a short track won't move like a car on Kipling.</p>
-      <p><strong>So far:</strong> the detection code the pucks will run (Algorithm B) has already passed desktop tests with simulated passes and realistic noise. It counted every pass exactly once and had no false triggers in 30 minutes of noise alone.</p>
+      <p><strong>What we want to show:</strong> the whole idea working in one piece. A car passes over two pucks, the computer predicts when it will reach the light, the light changes for it, and a second sensor checks that the car actually showed up.</p>
+      <p><strong>How it works:</strong> one lane at 1:64 scale, on a 3D-printed track with a printed signal pole. Every subsystem in the real design has a stand-in:</p>
+      <ul>
+        <li><strong>Pucks:</strong> two magnetometers under the track, 20 cm apart and 40 cm before the stop line, running the same detection code the real pucks use (Algorithm B). The cars are Hot Wheels with a steel washer glued underneath, since the die-cast bodies barely register.</li>
+        <li><strong>Cabinet computer:</strong> a Raspberry Pi 3B turns the two puck times into a speed and an arrival time, then calls for green 1 second before the car reaches the stop line.</li>
+        <li><strong>Signal controller:</strong> the board that reads the pucks also runs a three-LED signal and enforces its own minimum green, yellow, and red times. It never goes straight from green to red. If the Pi goes quiet for 2 seconds, it runs a fixed-time cycle on its own, the same return to normal operation the real design uses when a part fails.</li>
+        <li><strong>Sensor head:</strong> a small time-of-flight depth sensor on the mast arm stands in for the cameras and LiDAR. It confirms each car reached the stop line and measures how far off the prediction was. It also ends a green early if the pucks reported a car that never arrives, and gives green to a car at the line that the pucks missed.</li>
+      </ul>
+      <p>Like the full design, the prototype leaves out pedestrian detection, which is deferred until pilot testing.</p>
+      <p><strong>So far:</strong> everything has passed on a desktop with simulated hardware. Over 2 hours of random commands, the light controller never jumped from green to red or cut a phase short. In a whole-system simulation with normal cars, a false alarm, a car the pucks missed, and two cars back to back, it passed all 10 checks, with the prediction off by no more than 0.05 seconds. The parts are being printed now, and the next step is running it on the real track.</p>
     </div>
     <figure style="max-width:32rem"><div class="ph">Photo of the works-like prototype</div><figcaption>Photos coming once it's built.</figcaption></figure>
   </div>
