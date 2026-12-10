@@ -42,7 +42,7 @@
       <li><a href="#antenna">Antenna simulation</a> <span class="status done">Done</span></li>
       <li><a href="#battery">Battery life and burst voltage</a> <span class="status done">Done</span></li>
       <li><a href="#stereo">Stereo camera field test</a> <span class="status done">Done</span></li>
-      <li><a href="#works-like">Works-like prototype</a> <span class="status">In progress</span></li>
+      <li><a href="#works-like">Works-like prototype</a> <span class="status done">Done</span></li>
       <li><a href="#bms-bench">BMS bench tests</a> <span class="status">Planned</span></li>
     </ul>
   </div>
@@ -73,7 +73,8 @@
     </div>
     <div class="outcome text">
       <p><strong>What it showed:</strong> the math works. The computer always knew when Kipling cars were coming. The rules don't work yet on busy roads: they wait for a 17.5-second gap with no cars in either direction, which rarely comes on a road as busy as Kipling, so most side-street cars ended up waiting for the 60 or 90-second fallback. Where traffic arrives in waves with real gaps between them, like the hour we observed, the rules helped.</p>
-      <p><strong>What's next:</strong> the City of Lakewood has been asked for hourly volumes and timing at real intersections, so we can retune the rules and use the simulator to decide when off-peak mode should turn on and off. We'll also test an intersection of two main roads.</p>
+      <p><strong>Rerun on Lakewood data:</strong> the City of Lakewood sent a 24-hour count and its signal timing for W Colfax Ave &amp; Oak St (Nov. 18, 2026). With the rules unchanged, they beat today's timing in 10 of 24 hours, but the off-peak side-street wait barely moved (38.9 to 38.7 s). Shortening the gap the rules wait for from 18.5 to 10 seconds made the off-peak window work: our rules were better in 18 of 24 hours, the average side-street wait from 7 PM to 7 AM fell 55% (38.9 to 17.4 s), and 30% fewer Colfax cars had to stop. Daytime still lost, which supports running the system off-peak only. The gap length is now a setting to tune during a pilot. Appendix H.2 of the report has the full results.</p>
+      <p><strong>What's next:</strong> we'll also test an intersection of two main roads.</p>
     </div>
     <p class="text test-meta">Limits: side-street volumes in the weekday test were estimated, and left-turn arrows, pedestrians, and emergency preemption aren't modeled yet.</p>
   </div>
@@ -193,7 +194,7 @@
     </div>
     <div class="outcome text">
       <p><strong>What it showed:</strong> the standard 1.6 mm board misses the target and turns two-thirds of its power into heat. The 3.2 mm board meets it, adds 2 dB, and is a standard thickness most board houses offer, so it's the design going forward. The bigger finding is the shape: a patch radiates mostly straight up, but the intersection radio is low on the horizon, where the gain is about 8 dB below peak. That horizon number is the one that matters for range.</p>
-      <p><strong>What changed:</strong> pucks get installed with the feed axis across the lane, which points the stronger side along the road and is worth about 2 dB. The link budget that followed uses that horizon gain: with the intersection antenna at least 6 m up, there's about 12 dB of margin at 500 m, but only about 6 dB with it at 3 m, so 6 m is now the minimum height. The same analysis showed that 60 pucks sharing one receiver would lose about 19% of their packets if each one sent as soon as it saw a car, so the intersection radio now gives each puck its own time slot. A run with asphalt around the housing is still to do.</p>
+      <p><strong>What changed:</strong> pucks get installed with the feed axis across the lane, which points the stronger side along the road and is worth about 2 dB. The link budget that followed uses that horizon gain: with the intersection antenna at least 6 m up, there's about 12 dB of margin at 500 m, but only about 6 dB with it at 3 m, so 6 m is now the minimum height. The same analysis showed that the 76 pucks at our design intersection, sharing one receiver, would lose about 24% of their packets if each one sent as soon as it saw a car, so the intersection radio now gives each puck its own time slot. A run with asphalt around the housing is still to do.</p>
     </div>
   </div>
 </section>
@@ -255,9 +256,9 @@
 <section id="works-like" class="test">
   <div class="wrap">
     <div class="rule-head"><h2>Works-like prototype</h2></div>
-    <p class="test-meta">Team. The whole system, end to end. <span class="status">In progress</span></p>
+    <p class="test-meta">Team. The whole system, end to end. Bench test December 2, 2026; final presentation December 7, 2026. <span class="status done">Done</span></p>
     <div class="text">
-      <p><strong>What we want to show:</strong> the whole idea working in one piece. A car passes over two pucks, the computer predicts when it will reach the light, the light changes for it, and a second sensor checks that the car actually showed up.</p>
+      <p><strong>What we wanted to show:</strong> the whole idea working in one piece. A car passes over two pucks, the computer predicts when it will reach the light, the light changes for it, and a second sensor checks that the car actually showed up.</p>
       <p><strong>How it works:</strong> one lane at 1:64 scale, on a 3D-printed track with a printed signal pole. Every subsystem in the real design has a stand-in:</p>
       <ul>
         <li><strong>Pucks:</strong> two magnetometers under the track, 20 cm apart and 40 cm before the stop line, running the same detection code the real pucks use (Algorithm B). The cars are Hot Wheels with a steel washer glued underneath, since the die-cast bodies barely register.</li>
@@ -266,9 +267,17 @@
         <li><strong>Sensor head:</strong> a small time-of-flight depth sensor on the mast arm stands in for the cameras and LiDAR. It confirms each car reached the stop line and measures how far off the prediction was. It also ends a green early if the pucks reported a car that never arrives, and gives green to a car at the line that the pucks missed.</li>
       </ul>
       <p>Like the full design, the prototype leaves out pedestrian detection, which is deferred until pilot testing.</p>
-      <p><strong>So far:</strong> everything has passed on a desktop with simulated hardware. Over 2 hours of random commands, the light controller never jumped from green to red or cut a phase short. In a whole-system simulation with normal cars, a false alarm, a car the pucks missed, and two cars back to back, it passed all 10 checks, with the prediction off by no more than 0.05 seconds. The parts are being printed now, and the next step is running it on the real track.</p>
+      <p><strong>Desktop test:</strong> before the build, the light controller ran for more than 2 hours of random commands. Across 1,799 greens and 28 fallbacks, it never went straight from green to red and never cut a yellow, green, or red short.</p>
+      <p><strong>Bench test, December 2:</strong> every puck roll was detected. Three problems came up, and each one led to a fix. The time-of-flight sensor couldn't see black cars on the black track, so white tape went on the car roofs. A gently rolled car slowed down and arrived 1.31 seconds late, so the computer now learns a slowdown ratio from the last 7 cars. Fast pushes crossed the stop line in a single frame and were missed, so the sensor now runs at 15 frames a second. In the final run, all 7 cars got their green as they crossed the second puck, and every arrival was within 0.06 seconds of the prediction.</p>
+      <p><strong>Final presentation, December 7:</strong> the prototype logged 156 cars. Of the 55 cars the pucks detected at 0.6 m/s or faster with a measured arrival, 50 reached the stop line within 0.1 seconds of the predicted time. The 3 slower cars all arrived late, the same slowdown problem as the bench test.</p>
     </div>
-    <figure style="max-width:32rem"><div class="ph">Photo of the works-like prototype</div><figcaption>Photos coming once it's built.</figcaption></figure>
+    <div class="figure-row">
+      <figure><a href="assets/photos/works-like-prototype-top.jpg"><img src="assets/photos/works-like-prototype-top.jpg" alt="The works-like prototype from above: the printed track, the RF node and computer enclosure beside it, and the signal pole" loading="lazy"></a><figcaption>The works-like prototype from above, with traffic moving left to right: the two pucks under the lane (P1 and P2), the RF node and the enclosure holding the Raspberry Pi and RedBoard, and the signal pole with its LED signal head and time-of-flight sensor. (Photo by Cameron Denney, Dec. 7, 2026)</figcaption></figure>
+      <figure><a href="assets/photos/works-like-prototype-driver.jpg"><img src="assets/photos/works-like-prototype-driver.jpg" alt="The works-like prototype from a driver's point of view, looking down the lane toward the signal pole" loading="lazy"></a><figcaption>From a driver's point of view, looking down the lane toward the signal pole. (Photo by Cameron Denney, Dec. 7, 2026)</figcaption></figure>
+    </div>
+    <div class="outcome text">
+      <p><strong>What it showed:</strong> the core of the design works. Once the computer had learned the approach, puck timing alone predicted each arrival to within 0.06 seconds, and the stop-line sensor caught every arrival and gave a green on its own to a car the pucks missed. Each failure carries a lesson for the full-size system: a car that slows after the last puck arrives late, a stop-line sensor needs to see each car in more than one frame, and optical sensors depend on the color of what they're looking at. That last one is another reason the magnetic pucks, which don't depend on light or color, stay the main detection layer.</p>
+    </div>
   </div>
 </section>
 
@@ -284,11 +293,12 @@
       <table>
         <thead><tr><th>Test</th><th>How</th><th>Pass if</th></tr></thead>
         <tbody>
-          <tr><td>Voltage monitoring</td><td>Compare the microcontroller's readings against a multimeter</td><td>Readings stay within the chosen tolerance</td></tr>
-          <tr><td>Low-voltage warning</td><td>Lower the simulated battery voltage step by step</td><td>The warning trips at the set threshold</td></tr>
-          <tr><td>Overcurrent protection</td><td>Raise the load with a current-limited supply</td><td>Protection acts before any part's limit</td></tr>
-          <tr><td>Temperature monitoring</td><td>Compare the temperature sensor with a reference thermometer, especially in the cold</td><td>Readings stay within datasheet accuracy</td></tr>
-          <tr><td>Power use</td><td>Measure current in standby and active modes</td><td>The BMS stays inside its power budget</td></tr>
+          <tr><td>Voltage monitoring</td><td>Compare the fuel gauge's voltage reading against a multimeter</td><td>Readings stay within the gauge's datasheet accuracy</td></tr>
+          <tr><td>Low-voltage warning</td><td>Lower the simulated battery voltage step by step</td><td>The supervisor flags the battery at 3.2 V</td></tr>
+          <tr><td>Reverse-current blocking</td><td>Hold one cell's input below the others</td><td>No current flows back into the lower input</td></tr>
+          <tr><td>Cell fuse</td><td>Raise the load on one cell's input past 1 A with a current-limited supply</td><td>That cell's fuse opens and the other three keep the supply up</td></tr>
+          <tr><td>Temperature monitoring</td><td>Compare the fuel gauge's built-in temperature sensor with a reference thermometer, especially in the cold</td><td>Readings stay within datasheet accuracy</td></tr>
+          <tr><td>Power use</td><td>Measure current in standby and active modes</td><td>About 1.9 &micro;A in standby, inside the 2 &micro;A budget</td></tr>
         </tbody>
       </table>
     </div>

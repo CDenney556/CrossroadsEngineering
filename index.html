@@ -64,8 +64,8 @@
       <p class="text">Adaptive signals time themselves to the traffic actually arriving, instead of following a fixed plan. The idea isn't new. Almost no one uses it.</p>
       <ul class="numbers">
         <li><b>&lt;1%</b> <span>of U.S. signals have adaptive control <a href="sources.html#ref-3">[3]</a></span></li>
-        <li><b>$73,768</b> <span>for our system over 10 years at one intersection. Other adaptive systems: $39,548&ndash;$120,469 <a href="sources.html#ref-5">[5]</a></span></li>
-        <li><b>370</b> <span>side-street cars a day to break even</span></li>
+        <li><b>$84,815</b> <span>for our system over 10 years at one intersection ($64,932 to install). Other adaptive systems: $39,548&ndash;$120,469 <a href="sources.html#ref-5">[5]</a></span></li>
+        <li><b>~420</b> <span>side-street cars a day to break even</span></li>
       </ul>
     </div>
     <div class="text">
@@ -116,8 +116,8 @@
   <div class="wrap split">
     <div class="text">
       <div class="rule-head"><h2>Where it stands</h2></div>
-      <p>The detection hardware and the arrival math work. In simulation, every car arrived inside its predicted window, and in our parking-lot test the puck counted 20 of 20 passes exactly once.</p>
-      <p>The switching rules need more work. On the hour we observed at Kipling and Stanford, where traffic comes in waves, they cut the average side-street wait by 23%. On a full weekday of steady, busy traffic, today's timing beat them in every hour. We're retuning them with hourly data from the City of Lakewood.</p>
+      <p>The detection hardware and the arrival math work. In simulation, every car arrived inside its predicted window, and in our parking-lot test the puck counted 20 of 20 passes exactly once. Our 1:64-scale works-like prototype runs the whole sequence: detect, predict, change the light, and check that the car arrived. At our final presentation, 50 of 55 cars at normal speed reached the stop line within 0.1 seconds of the predicted time.</p>
+      <p>The switching rules work off-peak, not all day. On the hour we observed at Kipling and Stanford, where traffic comes in waves, they cut the average side-street wait by 23%. On a full weekday of steady, busy traffic, today's timing beat them in every hour, so the system runs only in off-peak hours. On City of Lakewood data for W Colfax Ave and Oak St, shortening the gap the rules wait for from 18.5 to 10 seconds cut the off-peak side-street wait by 55%, from 38.9 to 17.4 seconds. That gap is a setting to tune during a pilot.</p>
       <p><a class="button on-light" href="testing.html">Read every test</a></p>
     </div>
     <div class="text">
