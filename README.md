@@ -4,7 +4,7 @@ This is the project site for our EGG 1040 engineering design project at
 Red Rocks Community College, Fall 2026. The QR code on our poster points
 here: https://cdenney556.github.io/CrossroadsEngineering/
 
-Team: Cameron Denney, Kyle Lindenmeyer, Simon Wright, Isaac Lucero
+Team: Cameron Denney, Kyle Lindenmeyer, Simon Wright
 
 ## What's here
 
